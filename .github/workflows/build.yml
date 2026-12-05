@@ -1,0 +1,36 @@
+name: Build Minecraft Mod
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "*.zip"
+      - ".github/workflows/build.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: temurin
+
+      - name: Extract project
+        run: |
+          mkdir project
+          unzip -q *.zip -d project
+          find project -name build.gradle -exec dirname {} \; > project_dir.txt
+
+      - name: Build mod
+        run: |
+          cd "$(head -n 1 project_dir.txt)"
+          gradle build
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: Minecraft-Mod
+          path: project/**/*.jar
